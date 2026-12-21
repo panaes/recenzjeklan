@@ -40,7 +40,7 @@ header select{min-height:36px;border-radius:18px;padding:0 10px;background:#fff;
 <h1>Magazyn Klan<span>.</span> Baza tekstów</h1>
 <p class="sub" id="stat">Ładowanie tekstów…</p>
 <form id="f" role="search"><input id="q" type="search" placeholder="Szukaj: ksywa, płyta, miasto, „cały cytat”…" autocomplete="off" aria-label="Szukaj"><button class="bt" type="submit">Szukaj</button></form>
-<nav class="mn" id="mn" aria-label="Działy"><button type="button" data-m="spis" aria-pressed="true">Spis treści</button><button type="button" data-m="oceny" aria-pressed="false">Oceny płyt</button></nav>
+<nav class="mn" id="mn" aria-label="Działy"><button type="button" data-m="spis" aria-pressed="true">Spis treści</button><button type="button" data-m="oceny" aria-pressed="false">Oceny płyt</button><button type="button" data-m="cd" aria-pressed="false">Słuchaj z Klanem</button></nav>
 <div class="flt" id="typs"></div>
 <div class="flt">
 <select id="nr" aria-label="Numer"><option value="">Wszystkie numery</option></select>
@@ -103,6 +103,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .pg .n small{display:block;font-size:10px;font-weight:700;color:var(--mut)}
 .pg .ty{font:700 10px/1 Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:block;margin-bottom:3px}
 .up{margin:0 0 14px;background:none;border:2px solid var(--ink);color:var(--ink)}.home .cv{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px}.home .cv b{font-size:15px}
+.cdl{display:flex;gap:16px;align-items:center;margin:0 0 20px;padding:12px;background:var(--soft);text-decoration:none;color:var(--ink);font-weight:800}
+.cdl img{width:160px;height:auto;box-shadow:0 2px 8px #0004}
+.cdl:hover span{color:var(--acc)}
 .ih{font-stretch:118%;font-weight:900;font-size:18px;margin:18px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
 .srt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px;color:var(--mut)}
 .srt button{min-height:32px;padding:0 10px;border:1px solid var(--line);background:none;border-radius:16px;cursor:pointer;font-size:13px}
@@ -232,7 +235,7 @@ function itemBtn(i,wn){
   return '<button type="button" data-it="'+i.id+'"><b>'+esc(r?i.kto+' – '+i.tytul:i.tytul)+'</b><i>'+(r?stars(i.ocena)+' '+esc(fmtO(i.ocena))+(i.autor?' · '+esc(i.autor):''):esc(i.kto)+(i.autor?' · '+esc(i.autor):''))+' · '+(wn?'nr '+i.nr+', ':'')+'str. '+esc(i.str)+'</i></button>';
 }
 let mode='spis',osort='o';
-function setMode(m){mode=m;$('typs').hidden=m==='oceny';$('mn').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('q').value='';run()}
+function setMode(m){mode=m;$('typs').hidden=m!=='spis';$('mn').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('q').value='';run()}
 let olev=null,back=null;
 function revs(){return IT.filter(i=>i.typ==='Recenzja'&&i.ocena!=null&&(!$('nr').value||i.nr===+$('nr').value)&&(!$('au').value||i.autor===$('au').value))}
 function oceny(){
@@ -261,8 +264,28 @@ function pageList(L){
   return '<div>'+L.map(i=>{const r=i.typ==='Recenzja';let pn=esc(String(i.str).split(/[–-]/)[0]);if(/okł/.test(pn))pn=pn.split(' ')[0]+'<small>okł.</small>';
     return '<button type="button" class="pg" data-it="'+i.id+'"><span class="n">'+pn+'</span><span><span class="ty">'+esc(TL[i.typ]||i.typ)+'</span><b>'+esc(r?i.kto+' – '+i.tytul:i.tytul)+'</b><i>'+(r?stars(i.ocena)+' '+esc(fmtO(i.ocena))+(i.autor?' · '+esc(i.autor):''):esc(i.kto)+(i.autor?' · '+esc(i.autor):''))+' · str. '+esc(i.str)+'</i></span></button>'}).join('')+'</div>';
 }
+const cdItem=nr=>IT.find(i=>i.nr===nr&&/słuchaj z klan/i.test(i.tytul));
+function cdBox(is){
+  if(!is.cd)return '<p class="cnt">Płyty z tego numeru nie ma jeszcze w archiwum.</p>';
+  return '<a class="cdl" href="'+esc(is.cd.url)+'" target="_blank" rel="noopener"><img src="'+esc(is.cd.img)+'" alt="Okładka płyty CD z Klanu '+esc(is.label)+'" onerror="this.src=\''+esc(is.cover)+'\'"><span>▶ Słuchaj w archiwum (archive.org)</span></a>';
+}
+function cds(){
+  const L=IS.filter(is=>!$('nr').value||is.nr===+$('nr').value);
+  $('res').innerHTML='<div class="ov home"><h2>Słuchaj z Klanem</h2><p>Płyty CD dołączane do magazynu. Kliknij okładkę, żeby zobaczyć listę utworów.</p><div class="cv">'+L.map(is=>'<button type="button" data-cd="'+is.nr+'"><img src="'+esc(is.cd?is.cd.img:is.cover)+'" alt="" onerror="this.src=\''+esc(is.cover)+'\'"><b>Klan '+esc(is.label.split(' · ')[0])+'</b><i>'+(is.cd?'płyta CD':'brak w archiwum')+'</i></button>').join('')+'</div></div>';
+  $('res').querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>showCd(issue(+b.dataset.cd),true));
+}
+function showCd(is,scroll){
+  cur=null;view='c';const it=cdItem(is.nr);
+  let h='<button type="button" class="bt bk" id="bk">← Płyty</button><p class="rt">Słuchaj z Klanem · Klan '+esc(is.label)+'</p><h2>Płyta CD – Klan '+esc(is.label.split(' · ')[0])+'</h2>'+cdBox(is);
+  if(it)h+='<div class="tx">'+it.ps.map(i=>para(P[i],i,-1)).join('')+'</div><p class="ocr"><button type="button" class="bt" id="cdt">Otwórz jako tekst ze skanem strony</button></p>';
+  $('rd').innerHTML=h;
+  $('bk').onclick=()=>$('res').scrollIntoView({block:'start'});
+  it&&($('cdt').onclick=()=>openIt(it.id,-1,false,'t'));
+  $('rd').scrollTop=0;if(scroll&&!matchMedia('(min-width:960px)').matches)$('rd').scrollIntoView({block:'start'});
+}
 function index(){
   if(mode==='oceny')return oceny();
+  if(mode==='cd')return cds();
   const all=!$('nr').value;
   let h='';
   if(all){
@@ -342,6 +365,7 @@ function openIt(id,pi,scroll,v){
   h+='<p class="rt">'+esc(it.typ)+' · Klan '+esc(is.label)+' · str. '+esc(it.str)+(it.dzial&&it.dzial!==it.typ?' · '+esc(it.dzial):'')+'</p>';
   if(it.typ==='Recenzja')h+='<h2>'+esc(it.tytul)+'</h2><h3 class="kto">'+esc(it.kto)+'</h3>';
   else h+='<h2>'+esc(it.tytul)+'</h2><h3 class="kto">'+esc(it.kto)+'</h3>';
+  if(/słuchaj z klan/i.test(it.tytul)&&is.cd)h+=cdBox(is);
   const m=[];
   m.push('<span><b>Autor:</b> '+(it.autor?esc(it.autor):'bez podpisu')+'</span>');
   if(it.ocena!=null)m.push('<span><b>Ocena:</b> '+stars(it.ocena,true)+' '+esc(fmtO(it.ocena))+'/5</span>');
