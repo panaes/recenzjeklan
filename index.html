@@ -76,9 +76,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .il button:hover b{color:var(--acc)}
 .il b{font-weight:800;display:block;font-size:15px;line-height:1.3}.il i{font-style:normal;color:var(--mut);font-size:13px;display:block}
 .st{position:relative;display:inline-block;font-size:13px;letter-spacing:1px;color:var(--line);line-height:1;white-space:nowrap;vertical-align:-1px}
-.st::before{content:"★★★★★"}
 .st span{position:absolute;inset:0 auto 0 0;overflow:hidden;color:var(--acc)}
-.st span::before{content:"★★★★★"}
+.st span{white-space:nowrap}
 .st.big{font-size:20px}
 .mn{display:flex;gap:0;margin-top:14px;border-bottom:1px solid #444}
 .mn button{min-height:42px;padding:0 16px;background:none;border:0;border-bottom:3px solid transparent;color:#fff;opacity:.7;font:800 15px Archivo,sans-serif;font-stretch:112%;cursor:pointer;margin-bottom:-1px}
@@ -92,6 +91,17 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .cv img{width:100%;height:auto;display:block;box-shadow:0 2px 8px #0004;margin-bottom:5px}
 .cv b{display:block;font-size:13px;line-height:1.25}.cv i{font-style:normal;font-size:12px;color:var(--mut)}
 .cv button:hover b{color:var(--acc)}
+.lv button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px;cursor:pointer;min-height:48px;text-align:start}
+.lv button:hover,.lv button.on{background:var(--soft)}
+.lv b{font-weight:900;font-size:18px;font-stretch:115%}.lv button>span:last-child{font-size:13px;color:var(--mut);text-align:end}
+.lv .all{font-weight:800;font-size:15px}
+.bl{margin:0 0 14px}
+.pg{display:grid;grid-template-columns:42px 1fr;gap:0 10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:start;padding:9px 2px;cursor:pointer;min-height:44px}
+.pg:hover{background:var(--soft)}
+.pg .n{font:900 17px/1.2 Archivo,sans-serif;font-stretch:115%;color:var(--acc);text-align:end}
+.pg b{font-weight:800;display:block;font-size:15px;line-height:1.3}.pg i{font-style:normal;color:var(--mut);font-size:13px;display:block}
+.pg .ty{font:700 10px/1 Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:block;margin-bottom:3px}
+.ih{font-stretch:118%;font-weight:900;font-size:18px;margin:18px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
 .srt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px;color:var(--mut)}
 .srt button{min-height:32px;padding:0 10px;border:1px solid var(--line);background:none;border-radius:16px;cursor:pointer;font-size:13px}
 .srt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -160,7 +170,7 @@ fetch('data.json').then(async r=>{
   return JSON.parse(new TextDecoder().decode(b));
 }).then(d=>{D=d;IT=d.items;IS=d.issues;init()}).catch(e=>{$('res').innerHTML='<p class="cnt">Nie udało się wczytać bazy: '+esc(e.message)+'</p>'});
 
-const stars=(v,big)=>v==null?'':'<span class="st'+(big?' big':'')+'" role="img" aria-label="Ocena '+String(v).replace('.',',')+' na 5"><span style="width:'+Math.min(100,v/5*100)+'%"></span></span>';
+const stars=(v,big)=>{if(v==null)return '';const n=Math.max(5,Math.ceil(v)),r='★'.repeat(n);return '<span class="st'+(big?' big':'')+'" role="img" aria-label="Ocena '+String(v).replace('.',',')+' na 5">'+r+'<span style="width:'+(v/n*100)+'%">'+r+'</span></span>'};
 const fmtO=v=>v==null?'':(v===4.33?'4 i 1/3':String(v).replace('.',','));
 const issue=nr=>IS.find(i=>i.nr===nr);
 
@@ -180,8 +190,8 @@ function init(){
   $('f').onsubmit=e=>{e.preventDefault();run()};
   let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,250)};
   $('nr').onchange=run;$('au').onchange=run;$('role').onchange=run;
-  try{const s=JSON.parse(localStorage.getItem('klan-db')||'{}');if(s.q)$('q').value=s.q}catch(e){}
-  run();route();addEventListener('hashchange',route);
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+  run();addEventListener('hashchange',route);
 }
 function route(){
   const h=location.hash;let m;
@@ -198,7 +208,7 @@ function parse(q){
 }
 const okIt=it=>(!typs.size||typs.has(grpOf(it.typ)))&&(!$('nr').value||it.nr===+$('nr').value)&&(!$('au').value||it.autor===$('au').value);
 function run(){
-  const q=$('q').value.trim();try{localStorage.setItem('klan-db',JSON.stringify({q}))}catch(e){}
+  const q=$('q').value.trim();
   const {inc,exc}=parse(q);terms=inc;const role=$('role').value;
   if(!inc.length){hits=[];ihits=[];return index()}
   hits=[];ihits=[];
@@ -221,17 +231,33 @@ function itemBtn(i,wn){
 }
 let mode='spis',osort='o';
 function setMode(m){mode=m;$('typs').hidden=m==='oceny';$('mn').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('q').value='';run()}
+let olev=null,back=null;
+function revs(){return IT.filter(i=>i.typ==='Recenzja'&&i.ocena!=null&&(!$('nr').value||i.nr===+$('nr').value)&&(!$('au').value||i.autor===$('au').value))}
 function oceny(){
-  const L=IT.filter(i=>i.typ==='Recenzja'&&i.ocena!=null&&(!$('nr').value||i.nr===+$('nr').value)&&(!$('au').value||i.autor===$('au').value));
-  const c=(a,b)=>a.localeCompare(b,'pl',{sensitivity:'base'});
-  const S={o:(a,b)=>b.ocena-a.ocena||c(a.kto,b.kto),a:(a,b)=>c(a.kto,b.kto)||c(a.tytul,b.tytul),t:(a,b)=>c(a.tytul,b.tytul),n:(a,b)=>a.nr-b.nr||a.id-b.id};
-  L.sort(S[osort]);
-  let h='<p class="cnt"><b>'+L.length+'</b> '+pl(L.length,'oceniona płyta','ocenione płyty','ocenionych płyt')+' – kliknij, żeby przeczytać recenzję.</p>';
-  h+='<div class="srt">Sortuj: '+[['o','ocena'],['a','wykonawca'],['t','tytuł'],['n','numer']].map(([k,l])=>'<button type="button" data-s="'+k+'" aria-pressed="'+(osort===k)+'">'+l+'</button>').join('')+'</div>';
-  h+='<div class="ol">'+L.map(i=>'<button type="button" data-it="'+i.id+'"'+(cur&&cur.id===i.id?' class="on"':'')+'><span class="a">'+esc(i.kto)+'</span><span class="o"><em>'+esc(fmtO(i.ocena))+'</em>'+stars(i.ocena)+'</span><span class="t">'+esc(i.tytul)+'</span><small>Klan nr '+i.nr+' · str. '+esc(i.str)+(i.autor?' · rec. '+esc(i.autor):'')+'</small></button>').join('')+'</div>';
+  const L=revs(),vals=[...new Set(L.map(i=>i.ocena))].sort((a,b)=>b-a);
+  let h='<p class="cnt"><b>'+L.length+'</b> '+pl(L.length,'oceniona płyta','ocenione płyty','ocenionych płyt')+' – wybierz ocenę, a po prawej zobaczysz płyty.</p><div class="lv">';
+  h+=vals.map(v=>{const n=L.filter(i=>i.ocena===v).length;return '<button type="button" data-v="'+v+'"'+(olev===v?' class="on"':'')+'>'+stars(v,true)+'<b>'+esc(fmtO(v))+'</b><span>'+n+' '+pl(n,'płyta','płyty','płyt')+'</span></button>'}).join('');
+  h+='<button type="button" data-v="all"'+(olev==='all'?' class="on"':'')+'><span class="all">Wszystkie oceny</span><b></b><span>'+L.length+'</span></button></div>';
   $('res').innerHTML=h;
-  $('res').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{osort=b.dataset.s;oceny()});
-  $('res').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{$('res').querySelectorAll('.ol .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');openIt(+b.dataset.it,-1,true,'t')});
+  $('res').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{olev=b.dataset.v==='all'?'all':+b.dataset.v;oceny();showLevel(true)});
+}
+function showLevel(scroll){
+  const c=(a,b)=>a.localeCompare(b,'pl',{sensitivity:'base'});
+  const L=revs().filter(i=>olev==='all'||i.ocena===olev).sort((a,b)=>(olev==='all'?b.ocena-a.ocena:0)||c(a.kto,b.kto)||c(a.tytul,b.tytul));
+  cur=null;view='l';
+  let h='<button type="button" class="bt bk" id="bk">← Oceny</button><p class="rt">Oceny płyt'+($('nr').value?' · Klan '+esc(issue(+$('nr').value).label):' · wszystkie numery')+'</p>';
+  h+='<h2>'+(olev==='all'?'Wszystkie oceny':esc(fmtO(olev))+' '+stars(olev,true))+'</h2><h3 class="kto">'+L.length+' '+pl(L.length,'płyta','płyty','płyt')+'</h3><div class="ol">';
+  h+=L.map(i=>'<button type="button" data-it="'+i.id+'"><span class="a">'+esc(i.kto)+'</span><span class="o"><em>'+esc(fmtO(i.ocena))+'</em>'+stars(i.ocena)+'</span><span class="t">'+esc(i.tytul)+'</span><small>Klan nr '+i.nr+' · str. '+esc(i.str)+(i.autor?' · rec. '+esc(i.autor):'')+'</small></button>').join('')+'</div>';
+  $('rd').innerHTML=h;
+  $('bk').onclick=()=>$('res').scrollIntoView({block:'start'});
+  $('rd').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{back=showLevel;openIt(+b.dataset.it,-1,true,'t')});
+  $('rd').scrollTop=0;if(scroll&&!matchMedia('(min-width:960px)').matches)$('rd').scrollIntoView({block:'start'});
+}
+const TL={Wywiad:'Wywiad',Relacja:'Relacja',Artykuł:'Artykuł',Recenzja:'Recenzja',Newsy:'Newsy'};
+function pageList(L){
+  L=L.slice().sort((a,b)=>a.pdf[0]-b.pdf[0]||a.id-b.id);
+  return '<div>'+L.map(i=>{const r=i.typ==='Recenzja';const pn=String(i.str).split(/[–-]/)[0];
+    return '<button type="button" class="pg" data-it="'+i.id+'"><span class="n">'+esc(pn)+'</span><span><span class="ty">'+esc(TL[i.typ]||i.typ)+'</span><b>'+esc(r?i.kto+' – '+i.tytul:i.tytul)+'</b><i>'+(r?stars(i.ocena)+' '+esc(fmtO(i.ocena))+(i.autor?' · '+esc(i.autor):''):esc(i.kto)+(i.autor?' · '+esc(i.autor):''))+' · str. '+esc(i.str)+'</i></span></button>'}).join('')+'</div>';
 }
 function index(){
   if(mode==='oceny')return oceny();
@@ -239,17 +265,14 @@ function index(){
   let h='';
   if(all){
     h+='<div class="ov"><h2>Wszystkie numery</h2><p>'+IS.length+' '+pl(IS.length,'numer','numery','numerów')+' w bazie · '+IT.length+' tekstów. Kliknij okładkę, żeby zawęzić spis do jednego numeru.</p><div class="cv">'+IS.map(is=>'<button type="button" data-pick="'+is.nr+'"><img src="'+esc(is.cover)+'" alt=""><b>Klan '+esc(is.label.split(' · ')[0])+'</b><i>'+esc(is.label.split(' · ')[1]||'')+'</i></button>').join('')+'</div></div>';
-    const L=IT.filter(okIt);
-    for(const [t,l] of TYPS){const G=L.filter(i=>grpOf(i.typ)===t);if(!G.length)continue;
-      h+='<div class="grp"><h3>'+l+' <span>'+G.length+'</span></h3><div class="il">'+G.map(i=>itemBtn(i,true)).join('')+'</div></div>'}
   }
   for(const nr of (all?[]:[+$('nr').value])){
     const is=issue(nr),L=IT.filter(i=>i.nr===nr&&okIt(i));
     h+='<div class="iss"><img src="'+esc(is.cover)+'" alt="Okładka: '+esc(is.label)+'" data-iss="'+nr+'"><div><h2>Klan '+esc(is.label)+'</h2><p>'+esc(is.note)+'</p><button type="button" class="bt" data-iss="'+nr+'">Przeglądaj skan numeru ('+is.npages+' str.)</button></div></div>';
-    for(const [t,l] of TYPS){const G=L.filter(i=>grpOf(i.typ)===t);if(!G.length)continue;
-      h+='<div class="grp"><h3>'+l+' <span>'+G.length+'</span></h3><div class="il">'+G.map(i=>itemBtn(i)).join('')+'</div></div>'}
+    h+=pageList(L);
   }
-  $('res').innerHTML='<p class="cnt">Spis treści – kliknij tekst, żeby go czytać.</p>'+h;
+  if(all)for(const is of IS){const L=IT.filter(i=>i.nr===is.nr&&okIt(i));if(!L.length)continue;h+='<h3 class="ih">Klan '+esc(is.label)+'</h3>'+pageList(L)}
+  $('res').innerHTML='<p class="cnt">Spis treści w kolejności stron magazynu – kliknij tekst, żeby go czytać.</p>'+h;
   $('res').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>openIt(+b.dataset.it,-1,true,'t'));
   $('res').querySelectorAll('[data-iss]').forEach(b=>b.onclick=()=>openIssue(issue(+b.dataset.iss),true));
   $('res').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{$('nr').value=b.dataset.pick;run();$('res').scrollTop=0});
@@ -310,7 +333,8 @@ function openIt(id,pi,scroll,v){
   const hs=view==='s'?'#s'+id:'#t'+id;
   if(location.hash!==hs)history.replaceState(null,'',hs);
   const mine=hits.filter(i=>P[i].it===id);
-  let h='<button type="button" class="bt bk" id="bk">← Wyniki</button>';
+  const bf=back;back=null;
+  let h=(bf?'<button type="button" class="bt bl" id="bl">← Wróć do listy ocen</button>':'')+'<button type="button" class="bt bk" id="bk">← Wyniki</button>';
   h+='<p class="rt">'+esc(it.typ)+' · Klan '+esc(is.label)+' · str. '+esc(it.str)+(it.dzial&&it.dzial!==it.typ?' · '+esc(it.dzial):'')+'</p>';
   if(it.typ==='Recenzja')h+='<h2>'+esc(it.tytul)+'</h2><h3 class="kto">'+esc(it.kto)+'</h3>';
   else h+='<h2>'+esc(it.tytul)+'</h2><h3 class="kto">'+esc(it.kto)+'</h3>';
@@ -328,7 +352,8 @@ function openIt(id,pi,scroll,v){
   }
   $('rd').innerHTML=h;
   $('bk').onclick=()=>{$('res').scrollIntoView({block:'start'});const on=document.querySelector('.hit.on');on&&on.scrollIntoView({block:'center'})};
-  $('vt').onclick=()=>openIt(id,-1,false,'t');$('vs').onclick=()=>openIt(id,-1,false,'s');
+  $('vt').onclick=()=>{back=bf;openIt(id,-1,false,'t')};$('vs').onclick=()=>{back=bf;openIt(id,-1,false,'s')};
+  $('bl')&&($('bl').onclick=()=>bf());
   let k=Math.max(0,mine.indexOf(pi));
   const go=d=>{if(!mine.length)return;k=(k+d+mine.length)%mine.length;const e=$('p'+mine[k]);document.querySelectorAll('.tx .tgt').forEach(x=>x.classList.remove('tgt'));e.classList.add('tgt');e.scrollIntoView({block:'center'})};
   $('nx')&&($('nx').onclick=()=>go(1));$('pv')&&($('pv').onclick=()=>go(-1));
