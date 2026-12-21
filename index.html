@@ -1,499 +1,295 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Recenzje z Klanu</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magazyn Klan – baza tekstów</title>
+<meta name="claude:search" content="Przeszukiwalne archiwum pełnych tekstów pisma hip-hopowego z lat 90.: wywiady, relacje z koncertów, artykuły i recenzje płyt z ocenami. Wpisujesz ksywę, tytuł płyty lub cytat w cudzysłowie, filtrujesz po rodzaju tekstu i autorze, a wynik otwiera cały tekst w czytniku obok skanu strony. Czarno-biały katalog z pomarańczowym akcentem, jak biblioteczna wyszukiwarka pełnotekstowa.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0e0e0e;
-    --surface: #171717;
-    --surface2: #1f1f1f;
-    --border: #2a2a2a;
-    --text: #f0ede8;
-    --muted: #888;
-    --accent: #c9a84c;
-    --accent2: #8a6f35;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-weight: 300;
-    line-height: 1.6;
-    min-height: 100vh;
-  }
-
-  a { color: inherit; text-decoration: none; }
-
-  header {
-    padding: 3rem 2rem 2rem;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  header h1 {
-    font-family: 'DM Serif Display', serif;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    line-height: 1;
-    color: var(--text);
-  }
-
-  header h1 span { color: var(--accent); }
-
-  .header-meta { font-size: 13px; color: var(--muted); text-align: right; }
-  .header-meta strong { color: var(--text); font-weight: 500; }
-
-  .search-wrap { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border); }
-
-  .search-wrap input {
-    width: 100%;
-    max-width: 480px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--text);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 14px;
-    font-weight: 300;
-    padding: 10px 16px;
-    outline: none;
-    transition: border-color 0.2s;
-  }
-
-  .search-wrap input:focus { border-color: var(--accent2); }
-  .search-wrap input::placeholder { color: var(--muted); }
-
-  .layout { display: block; }
-
-  .alpha-bar {
-    padding: 0.75rem 2rem;
-    border-bottom: 1px solid var(--border);
-    background: var(--bg);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-
-  .alpha-btn {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    display: inline-block;
-    width: 28px;
-    height: 24px;
-    line-height: 24px;
-    text-align: center;
-    border-radius: 4px;
-    cursor: pointer;
-    color: var(--muted);
-    transition: all 0.15s;
-    user-select: none;
-    margin: 1px;
-  }
-
-  .alpha-btn.has-items { color: var(--text); }
-  .alpha-btn.has-items:hover { background: var(--surface2); color: var(--accent); }
-  .alpha-btn.active { background: var(--accent); color: #000; }
-  .alpha-btn.disabled { color: #333; cursor: default; font-size: 10px; }
-
-  .main-content { padding: 2rem; min-width: 0; }
-
-  .section { margin-bottom: 3rem; scroll-margin-top: 1rem; }
-
-  .section-letter {
-    font-family: 'DM Serif Display', serif;
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--accent);
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 8px;
-    margin-bottom: 1rem;
-  }
-
-  .review-card {
-    display: flex;
-    gap: 1.25rem;
-    padding: 1.25rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    margin-bottom: 10px;
-    transition: border-color 0.2s, background 0.2s;
-    align-items: flex-start;
-  }
-
-  .review-card:hover { border-color: var(--accent2); background: var(--surface2); }
-
-  .cover {
-    width: 72px;
-    height: 72px;
-    border-radius: 4px;
-    flex-shrink: 0;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 28px;
-  }
-
-  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-  .review-info { flex: 1; min-width: 0; }
-
-  .review-title {
-    font-family: 'DM Serif Display', serif;
-    font-size: 17px;
-    font-weight: 400;
-    color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-bottom: 2px;
-  }
-
-  .review-artist { font-size: 13px; font-weight: 500; color: var(--accent); margin-bottom: 4px; }
-  .review-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-  .review-byline { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-  .review-publication { color: var(--accent); font-style: italic; }
-
-  .filter-link { cursor: pointer; transition: color 0.15s; }
-  .filter-link:hover { color: var(--accent); }
-  .review-byline .filter-link { border-bottom: 1px dotted var(--muted); }
-  .review-byline .filter-link:hover { border-bottom-color: var(--accent); }
-
-  .filter-bar {
-    display: none;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 16px;
-    background: var(--surface2);
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-    color: var(--muted);
-    position: sticky;
-    top: 42px;
-    z-index: 99;
-  }
-
-  .filter-bar.active { display: flex; }
-  .filter-bar strong { color: var(--accent); }
-
-  .clear-filter {
-    margin-left: auto;
-    cursor: pointer;
-    color: var(--muted);
-    font-size: 12px;
-    border-bottom: 1px dotted var(--muted);
-  }
-
-  .clear-filter:hover { color: var(--text); }
-
-  .review-text { font-size: 13px; color: #aaa; line-height: 1.6; }
-  .empty { padding: 0; color: var(--muted); font-size: 14px; }
-
-  .recent-covers { padding: 0 0 1.5rem 0; }
-
-  .recent-covers h3 {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 1rem;
-  }
-
-  .recent-grid { display: flex; gap: 12px; flex-wrap: wrap; }
-
-  .recent-cover {
-    width: clamp(60px, 15vw, 80px);
-    height: clamp(60px, 15vw, 80px);
-    border-radius: 6px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    background: var(--surface2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    cursor: pointer;
-    transition: border-color 0.2s, transform 0.15s;
-    flex-shrink: 0;
-  }
-
-  .recent-cover:hover { border-color: var(--accent); transform: scale(1.04); }
-  .recent-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 1.5rem 2rem;
-    font-size: 12px;
-    color: #444;
-    text-align: center;
-  }
-
-  @media (max-width: 600px) {
-    header { padding: 2rem 1rem 1.5rem; }
-    .alpha-bar { padding: 0.5rem 1rem; }
-    .main-content { padding: 1.5rem 1rem; }
-    .cover { width: 56px; height: 56px; }
-  }
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#111,#eee);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#e2e2e2,#2a2a2a);--soft:light-dark(#f5f3ef,#1a1a1a);--acc:light-dark(#e07800,#ff9d2e);--mark:light-dark(#ffe14d,#6b5a00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+mark{background:var(--mark);color:inherit;padding:0 1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
-<header>
-  <h1 onclick="goHome()" style="cursor:pointer;">Recenzje<br>z <span>Klanu</span></h1>
-  <div class="header-meta">
-    Recenzji w bazie: <strong id="total-count">0</strong><br>
-  </div>
-</header>
-
-<div class="search-wrap">
-  <input type="text" id="search" placeholder="Szukaj wykonawcy lub albumu..." oninput="filterAndRender()" />
+<style>
+header{background:#111;color:#fff;padding:26px 16px 20px}
+.w{max-width:1240px;margin:0 auto}
+h1{font-stretch:125%;font-weight:900;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 6px;letter-spacing:-.01em}
+h1 span{color:#ff9d2e}
+.sub{margin:0 0 18px;opacity:.75;font-size:15px}
+#f{display:flex;gap:8px}
+#q{flex:1;font-size:18px;padding:14px 16px;border:0;border-radius:2px;background:#fff;color:#111;outline:3px solid transparent}
+#q:focus{outline-color:#ff9d2e}
+.bt{min-height:44px;padding:0 16px;border:0;border-radius:2px;background:var(--acc);color:#111;font-weight:800;cursor:pointer}
+.bt:focus-visible,.ch:focus-visible,select:focus-visible,a:focus-visible,.hit:focus-visible,.il button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.ch{min-height:36px;padding:0 12px;border:1px solid #555;background:transparent;color:#fff;border-radius:18px;cursor:pointer;font-size:14px}
+.ch[aria-pressed=true]{background:#ff9d2e;border-color:#ff9d2e;color:#111;font-weight:700}
+header select{min-height:36px;border-radius:18px;padding:0 10px;background:#fff;color:#111;border:0;font-size:14px;max-width:260px}
+.hint{font-size:13px;opacity:.65;margin-top:10px}
+</style>
+<header><div class="w">
+<h1>Magazyn Klan<span>.</span> Baza tekstów</h1>
+<p class="sub" id="stat">Ładowanie tekstów…</p>
+<form id="f" role="search"><input id="q" type="search" placeholder="Szukaj: ksywa, płyta, miasto, „cały cytat”…" autocomplete="off" aria-label="Szukaj"><button class="bt" type="submit">Szukaj</button></form>
+<div class="flt" id="typs"></div>
+<div class="flt">
+<select id="nr" aria-label="Numer"><option value="">Wszystkie numery</option></select>
+<select id="au" aria-label="Autor"><option value="">Wszyscy autorzy</option></select>
+<select id="role" aria-label="Rodzaj akapitu"><option value="">Cały tekst</option><option value="Q">Tylko pytania</option><option value="A">Bez pytań</option></select>
 </div>
+<div class="hint">Wielkość liter i polskie znaki nie mają znaczenia. Słowo pasuje do początku wyrazu (<i>kiel</i> znajdzie Kielce i kielecki). Kilka słów = wszystkie w jednym akapicie. Fraza w cudzysłowie = dokładnie w tej kolejności. Minus wyklucza: <i>Liroy -Kielce</i>. Przeszukiwane są też tytuły, wykonawcy, autorzy i wytwórnie.</div>
+</div></header>
 
-<div class="alpha-bar" id="sidebar"></div>
-<div class="filter-bar" id="filter-bar">Filtrujesz po: <strong id="filter-label"></strong><span class="clear-filter" onclick="clearFilter()">Wyczyść filtr</span></div>
-<div class="layout">
-  <main class="main-content" id="content"></main>
-</div>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main{grid-template-columns:minmax(0,5fr) minmax(0,7fr);height:calc(100vh - var(--hh,0px))}main>section{overflow-y:auto}}
+#res{padding:16px;border-right:1px solid var(--line)}
+.cnt{font-size:14px;color:var(--mut);margin:0 0 12px}
+.cnt b{color:var(--ink);font-size:22px;font-stretch:115%}
+.hit{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px;cursor:pointer;min-height:44px}
+.hit:hover,.hit.on{background:var(--soft)}
+.hw{font-weight:800;font-stretch:112%;font-size:15px}
+.hw small{font-weight:400;color:var(--mut);font-stretch:100%;margin-inline-start:6px}
+.hs{font:15px/1.5 "Source Serif 4",Georgia,serif;margin-top:4px}
+.tag{display:inline-block;font:700 11px/1 Archivo,sans-serif;padding:3px 5px;border-radius:2px;background:var(--ink);color:var(--bg);margin-inline-end:6px;vertical-align:2px}
+.tag.Q{background:var(--acc);color:#111}.tag.M{background:var(--mut);color:var(--bg)}
+.more{margin:16px 0}
+.iss{display:flex;gap:16px;align-items:flex-start;margin:0 0 18px;padding-bottom:16px;border-bottom:3px solid var(--ink)}
+.iss img{width:110px;height:auto;box-shadow:0 2px 8px #0004;flex:none;cursor:pointer}
+.iss h2{font-stretch:120%;font-weight:900;font-size:24px;line-height:1.1;margin:0 0 6px}
+.iss p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.grp{margin:0 0 22px}
+.grp h3{font-stretch:118%;font-weight:900;font-size:18px;margin:0 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.grp h3 span{color:var(--acc)}
+.il{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 14px}
+.il button{background:none;border:0;border-bottom:1px solid var(--line);text-align:start;padding:9px 2px;cursor:pointer;min-height:44px}
+.il button:hover b{color:var(--acc)}
+.il b{font-weight:800;display:block;font-size:15px;line-height:1.3}.il i{font-style:normal;color:var(--mut);font-size:13px;display:block}
+.st{position:relative;display:inline-block;font-size:13px;letter-spacing:1px;color:var(--line);line-height:1;white-space:nowrap;vertical-align:-1px}
+.st::before{content:"★★★★★"}
+.st span{position:absolute;inset:0 auto 0 0;overflow:hidden;color:var(--acc)}
+.st span::before{content:"★★★★★"}
+.st.big{font-size:20px}
+</style>
+<main>
+<section id="res" aria-live="polite"><p class="cnt">Ładowanie bazy…</p></section>
 
-
-<footer>&copy; <span id="footer-year"></span> Recenzje z Klanu</footer>
+<style>
+#rd{padding:20px 16px 60px}
+#rd .em{color:var(--mut);padding-top:40px;text-align:center}
+.bk{display:none}
+@media(max-width:959px){#rd{border-top:6px solid var(--ink)}.bk{display:inline-flex;align-items:center;margin-bottom:12px}}
+.rt{font-size:13px;color:var(--mut);margin:0 0 4px}
+#rd h2{font-stretch:125%;font-weight:900;font-size:clamp(28px,4.5vw,44px);line-height:1.05;margin:0}
+#rd h3.kto{font:600 clamp(19px,2.4vw,24px)/1.25 "Source Serif 4",Georgia,serif;margin:6px 0 16px;color:var(--acc)}
+.meta{background:var(--soft);padding:14px 16px;margin:0 0 16px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 22px}
+.meta b{font-weight:800}
+.tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 14px;border:2px solid var(--ink);background:none;border-radius:2px;cursor:pointer;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tx{max-width:70ch;font:17px/1.65 "Source Serif 4",Georgia,serif}
+.tx p{margin:0 0 .9em;scroll-margin-top:80px;white-space:pre-line}
+.tx p.Q{font-family:Archivo,sans-serif;font-weight:700;font-size:16px;margin-top:1.5em}
+.tx p .sp{font-family:Archivo,sans-serif;font-weight:800;font-size:15px}
+.tx p.Q .sp{color:var(--acc)}
+.tx h4{font:900 20px/1.2 Archivo,sans-serif;font-stretch:115%;margin:1.8em 0 .6em;padding-top:.6em;border-top:2px solid var(--ink)}
+.tx p.C{font-style:italic;padding-inline-start:14px;border-inline-start:3px solid var(--acc)}
+.tx p.S{text-align:end;font-style:italic;color:var(--mut)}
+.tx p.tgt{background:var(--soft);box-shadow:-10px 0 0 var(--soft),10px 0 0 var(--soft)}
+.nav{position:sticky;top:0;background:var(--bg);display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;margin-bottom:10px;border-bottom:1px solid var(--line);z-index:2;font-size:14px}
+.nav .bt{min-height:36px;padding:0 12px}
+.nav .g{background:var(--ink);color:var(--bg)}
+.scan figure{margin:0 0 22px}
+.scan img{display:block;width:100%;max-width:820px;height:auto;box-shadow:0 1px 6px #0003;background:var(--soft)}
+.scan figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+.ocr{font-size:13px;color:var(--mut);max-width:70ch;margin-top:28px;border-top:1px solid var(--line);padding-top:10px}
+</style>
+<section id="rd"><p class="em">Wybierz tekst ze spisu albo wynik wyszukiwania – tu otworzy się pełny tekst i skan stron.</p></section>
+</main>
 
 <script>
-/* =============================================
-   TWOJE RECENZJE — edytuj tę tablicę!
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FM={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z','„':'"','”':'"','“':'"','’':"'",'–':'-','—':'-'};
+const isW=c=>/[a-z0-9]/.test(c||'');
+const find=(f,t,k)=>{while((k=f.indexOf(t,k))>-1){if(!isW(f[k-1]))return k;k++}return -1};
+const fold=s=>{s=s.toLowerCase();let o='';for(const ch of s){let c=FM[ch];if(c===undefined){c=ch.normalize('NFD')[0]||ch;}o+=c.length===ch.length?c:ch}return o};
+const TYPS=[['Wywiad','Wywiady'],['Relacja','Relacje z imprez'],['Artykuł','Artykuły'],['Recenzja','Recenzje'],['Newsy','Newsy'],['Inne','Inne']];
+const grpOf=t=>TYPS.some(x=>x[0]===t)?t:'Inne';
+let D,P=[],IT,IS,F=[],typs=new Set(),cur=null,hits=[],ihits=[],shown=0,terms=[],view='t';
+const setH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
+setH();addEventListener('resize',setH);
 
-   Każda recenzja to obiekt z polami:
-   - album:       tytuł albumu (wymagane)
-   - artist:      wykonawca (wymagane)
-   - year:        rok wydania (wymagane)
-   - cover:       URL okładki lub "" jeśli brak
-   - author:      autor recenzji
-   - publication: nazwa czasopisma / publikacji
-   - text:        treść recenzji (ocenę wpisz na końcu tekstu)
-   - compilation: true  — dodaj to pole jeśli to składanka
+fetch('data.json').then(async r=>{
+  const rd=r.body.getReader();let got=0,ch=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('stat').textContent='Ładowanie tekstów… '+Math.round(got/1024)+' kB'}
+  const b=new Uint8Array(got);let o=0;for(const c of ch){b.set(c,o);o+=c.length}
+  return JSON.parse(new TextDecoder().decode(b));
+}).then(d=>{D=d;IT=d.items;IS=d.issues;init()}).catch(e=>{$('res').innerHTML='<p class="cnt">Nie udało się wczytać bazy: '+esc(e.message)+'</p>'});
 
-   Żeby dodać nową recenzję, skopiuj jeden blok { ... },
-   i wklej go przed ostatnim nawiasem ], zmieniając dane.
-   Pamiętaj o przecinku po każdym bloku oprócz ostatniego!
-============================================= */
-const reviews = [
-  {
-    album: "Żeby było miło",
-    artist: "Bolec",
-    year: 1997,
-    cover: "https://panaes.github.io/recenzjeklan/covers/bolec-zeby_bylo_milo.jpg",
-    author: "DJ Splif",
-    publication: "Magazyn Klan nr 1 (1997)",
-    text: "Rewelacyjna płyta. Prawdziwy rodzynek na polskim rynku hip-hopowym. Każdy numer na płycie niesie ze sobą ciekawą treść, złożoną ze świetnych rymów, które zaskakują swobodą ułożenia we frazie. Bolec pisząc najwyraźniej czuje się jak ryba w wodzie. Teksty są zarówno lekkie, jak i trudniejsze i ostre. Słowo wsparte jest solidnymi samplami i bardzo dobrym miksem. Ciekawe przeskoki od standardów (\"Lolita\", \"Mój czas\") do psychodelicznych wręcz trip-hopowych brzmień (\"Dym\", \"Branża\"). Bolec naprawdę się postarał, jeśli wziąć pod uwagę, że muzyka i słowa na krążku są wyłącznie jego roboty. Mam nadzieję, że ta płyta spodoba wam się tak bardzo, jak mi. Na pewno nie można jej pominąć. 4/5"
-  },
-  {
-    album: "12 groszy",
-    artist: "Kazik",
-    year: 1997,
-    cover: "https://panaes.github.io/recenzjeklan/covers/kazik-12_groszy.jpg",
-    author: "P.",
-    publication: "Magazyn Klan nr 1 (1997)",
-    text: "Postaci Kazika nie trzeba chyba nikomu przedstawiać, to przecież artysta, którego nazywano pierwszym raperem Rzeczypospolitej. \"12 groszy\" nie jest niestety (???) płytą hip-hopową, choć nie brakuje na niej elementów związanych z tą kulturą - scratche DJ Feel-X'a, zaskakującego swoim kunsztem (dlaczego nie widać tego na koncertach Kalibra 44?). Hip-hopowców z krwi i kości irytować będą z pewnością rock'n'rollowe piosenki czy pełna feelingu gra Mazzola. Gdyby \"Klan\" nie był gazetą hip-hopową \"12 Groszy\" na pewno dostałoby piątkę, a tak tylko 3,5."
-  },
-  {
-    album: "Centrum",
-    artist: "Wzgórze Ya-Pa-3",
-    year: 1997,
-    cover: "https://panaes.github.io/recenzjeklan/covers/wzgorze_ya_pa_3-centrum.jpg",
-    author: "T?mon",
-    publication: "Magazyn Klan nr 1 (1997)",
-    text: "Album \"Wzgórze Ya-Pa-3\" był pierwszą oficjalnie wydaną płytą hip-hopową w naszym kraju. Na drugi krążek Wzgórza czekali więc wszyscy fani polskiego hip-hopu. Zespół, zdając sobie pewnie sprawę z odpowiedzialności, zdecydował się na zmianę stylu rymowania - nie mówią już o imprezach, a głównie o swojej wyższości jako MC. Po drodze stracili jednak całą autentyczność, w dodatku nie rymują wcale tak dobrze, jak sami mówią. Bardzo często słowa nie znaczą zupełnie nic, razi przestawianie akcentów w wyrazach. Płytę tę trzeba mieć - utwór \"Język polski\", połączenie sił Kalibra 44, Wzgórza i przyjaciół (m.in. Jajonasz i Radoskór), to najlepszy kawałek wydany w tym kraju. Mimo plusów i minusów jest to jak na razie najlepsza polska płyta hip-hopowa. 4,3/5"
-  },
-  {
-    album: "Polski Rap. Zakazane Piosenki Yo. 3",
-    artist: "Kompilacja",
-    year: 1997,
-    compilation: true,
-    cover: "https://panaes.github.io/recenzjeklan/covers/komp-polski_rap_zakazane_yo3.jpg",
-    author: "MCM",
-    publication: "Magazyn Klan nr 1 (1997)",
-    text: "Wydawnictwa składankowe mają tę zaletę, że po ich przesłuchaniu możemy stwierdzić, których wykonawców warto, a których nie warto kupić. Prezentowane są różne poziomy. Warto zwrócić uwagę na zespoły: Banita, Bom Juices, Slums Attack i nieźle zapowiadający się Tuwandaal. Pozostałym należy życzyć, żeby skoncentrowali się na muzyce, a nie przeklinaniu. \"Yo. 3\" to pozycja, którą warto kupić, aby móc uważnie prześledzić scenę rapową. Na kasecie oprócz wymienionych można usłyszeć: M.F. Hools, Mad Rappaz, The Killers Posse i Stona BMS. Całość trwa 74 minuty, co też nie jest bez znaczenia. 4/5"
+const stars=(v,big)=>v==null?'':'<span class="st'+(big?' big':'')+'" role="img" aria-label="Ocena '+String(v).replace('.',',')+' na 5"><span style="width:'+Math.min(100,v/5*100)+'%"></span></span>';
+const fmtO=v=>v==null?'':(v===4.33?'4 i 1/3':String(v).replace('.',','));
+const issue=nr=>IS.find(i=>i.nr===nr);
+
+function init(){
+  for(const [i,r,t] of D.p)P.push({it:i,r,t});
+  P.forEach((p,i)=>{p.i=i;F[i]=fold(p.t)});
+  IT.forEach(it=>{it.ps=[];it.f=fold([it.tytul,it.kto,it.autor,it.wytw,it.dzial,it.typ].join(' '))});
+  P.forEach(p=>IT[p.it].ps.push(p.i));
+  const n=t=>IT.filter(i=>i.typ===t).length;
+  $('stat').textContent=IS.length+(IS.length===1?' numer':' numery')+' · '+IT.length+' tekstów: '+n('Wywiad')+' wywiadów, '+n('Relacja')+' relacji, '+n('Artykuł')+' artykułów, '+n('Recenzja')+' recenzji płyt. Pełne teksty i skany stron.';
+  $('typs').innerHTML=TYPS.map(([v,l])=>'<button type="button" class="ch" aria-pressed="false" data-v="'+v+'">'+l+'</button>').join('');
+  $('nr').innerHTML+=IS.map(i=>'<option value="'+i.nr+'">'+esc(i.label)+'</option>').join('');
+  const aus=[...new Set(IT.map(i=>i.autor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl'));
+  $('au').innerHTML+=aus.map(a=>'<option>'+esc(a)+'</option>').join('');
+  $('typs').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;const v=b.dataset.v;typs.has(v)?typs.delete(v):typs.add(v);b.setAttribute('aria-pressed',typs.has(v));run()};
+  $('f').onsubmit=e=>{e.preventDefault();run()};
+  let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,250)};
+  $('nr').onchange=run;$('au').onchange=run;$('role').onchange=run;
+  try{const s=JSON.parse(localStorage.getItem('klan-db')||'{}');if(s.q)$('q').value=s.q}catch(e){}
+  run();route();addEventListener('hashchange',route);
+}
+function route(){
+  const h=location.hash;let m;
+  if(m=h.match(/^#t(\d+)$/)){const id=+m[1];if(IT[id]&&(!cur||cur.id!==id||view!=='t'))openIt(id,-1,false,'t')}
+  else if(m=h.match(/^#s(\d+)$/)){const id=+m[1];if(IT[id])openIt(id,-1,false,'s')}
+  else if(m=h.match(/^#numer-(\d+)$/)){const is=issue(+m[1]);if(is)openIssue(is,false)}
+}
+function parse(q){
+  const inc=[],exc=[];const re=/(-?)"([^"]+)"|(-?)(\S+)/g;let m;
+  q=q.replace(/[„”“]/g,'"');
+  while(m=re.exec(q)){const neg=m[1]||m[3];const t=fold((m[2]||m[4]).trim());if(!t||t==='-')continue;(neg?exc:inc).push(t)}
+  return {inc,exc};
+}
+const okIt=it=>(!typs.size||typs.has(grpOf(it.typ)))&&(!$('nr').value||it.nr===+$('nr').value)&&(!$('au').value||it.autor===$('au').value);
+function run(){
+  const q=$('q').value.trim();try{localStorage.setItem('klan-db',JSON.stringify({q}))}catch(e){}
+  const {inc,exc}=parse(q);terms=inc;const role=$('role').value;
+  if(!inc.length){hits=[];ihits=[];return index()}
+  hits=[];ihits=[];
+  for(const it of IT){if(!okIt(it))continue;if(inc.every(t=>find(it.f,t,0)>-1)&&!exc.some(t=>find(it.f,t,0)>-1))ihits.push(it.id)}
+  for(const p of P){
+    const it=IT[p.it];
+    if(!okIt(it))continue;
+    if(role==='Q'&&p.r!=='Q')continue;
+    if(role==='A'&&p.r==='Q')continue;
+    const f=F[p.i];
+    if(!inc.every(t=>find(f,t,0)>-1))continue;
+    if(exc.some(t=>find(f,t,0)>-1))continue;
+    hits.push(p.i);
   }
-  ,{
-    album: "L",
-    artist: "Liroy",
-    year: 1997,
-    cover: "https://panaes.github.io/recenzjeklan/covers/liroy-l.jpg",
-    text: "Ci, co będą się chcieli przypierdolić do tej płyty, zrobią to na pewno. Ja nie zamierzam, choć trudno nie wytknąć podobieństw do Public Enemy (chaos dźwiękowy) i Cypress Hill. Na szczęście poza pewnymi skojarzeniami nie słychać na \"L\" ewidentnych zrzyn, zbyt rzucających się w uszy zapożyczeń. Płyta zaczyna się jak u Hitchcocka, prawdziwym hip-hopowym trzęsieniem ziemi. \"Escape From New York\", ze swym rodem z filmu s-f i horrorów podkładem oraz dialogiem Liroya z Lordz of Brooklyn, powoduje pojawienie się na ciele gęsiej skórki. Poziom ten podtrzymuje hicior \"Skaczcie do góry\", który od znanej z radia wersji różni kilka bluzgów (świetny jest też teledysk do tego singla, choć niezbyt oryginalny, to perfekcyjnie zrealizowany). Poszczególne kawałki łączą się ze sobą wywiadem-rzeką Liroya. Prawdę powiedziawszy w wypowiedziach tych trudno znaleźć coś nowego. Irytujące jest na przykład po raz setny wysłuchanie opowiastki o tekstach dotyczących Kielc (\"Dlaczego Kielce\"). Przerywniki oraz utwory instrumentalne, w których słychać echa modnych obecnie rytmów (patrz jungle w \"Cartoon Killa\") mają za zadanie urozmaicać tę monotonną trochę płytę. Większość utworów oparta jest tu na mocnym rytmie, gęstych scratchach i wykrzyczanych tekstach. Dlatego balsamem dla uszu wydają się spokojniejsze \"Chcesz opowiem Ci bajeczkę\" (dobry tekst) i \"Mika\" z gościnnym udziałem córki Michała Urbaniaka, która rymuje zarówno po polsku jak i po angielsku, głosem przypominającym wokalistkę zespołu Digable Planets. Mocną stroną płyty są teksty Liroya. Jak sam opowiada, dotyczą one zawsze tego, co sam przeżył. Na szczęście w wypadku tego artysty możemy być pewni, że nie jest to rymowanie dla rymowania. Większość tekstów opowiada o niewesołej, polskiej rzeczywistości. Ojcu pijaku katującym swą rodzinę (\"Jaki ojciec taki syn\"), walce o przetrwanie (\"Mano-a-Mano\"), hipokryzji i znieczulicy (\"Daleko zaszło\"), upadku wszelkich wartości (clawfingerowska \"Apokalipsa\" z udziałem Lipy z Illusion oraz Bobby'ego D., podopiecznego Liroya, którego mieliśmy już okazję usłyszeć na \"Bafangoo cz. 1\"). Śmiem twierdzić, ze do tej pory takiej produkcji w polskim rapie nie było. Ile jest w tym zasługi kolegów z Ameryki (Lordz of Brooklyn), na ile zaś samego Liroya, wie chyba tylko on sam. Bardzo dobre są scratche wykonywane przez Adama \"AdMoney\" McLeera, choć chyba bardziej pasowałby polski DJ, tym bardziej ze jest u nas kilku niezłych drapaczy płyt. Liroy wysoko ustawił poprzeczkę dla innych wykonawców. Nie wydaje się jednak możliwe, by \"L\" wylansowała taki przebój, jak \"Scoobiedooya\". Materiału na krążku jest chyba zbyt wiele, tym bardziej, że nie służy on żadnemu celowi - np. ostatnie sześć utworów (ponad dziesięć minut muzyki), to nic innego, jak wypowiedzi Liroya i utwory czysto instrumentalne. 3,5"
+  shown=0;list(true);
+}
+function itemBtn(i){
+  const r=i.typ==='Recenzja';
+  return '<button type="button" data-it="'+i.id+'"><b>'+esc(r?i.kto+' – '+i.tytul:i.tytul)+'</b><i>'+(r?stars(i.ocena)+' '+esc(fmtO(i.ocena))+(i.autor?' · '+esc(i.autor):''):esc(i.kto)+(i.autor?' · '+esc(i.autor):''))+' · str. '+esc(i.str)+'</i></button>';
+}
+function index(){
+  const nrs=$('nr').value?[+$('nr').value]:IS.map(i=>i.nr);
+  let h='';
+  for(const nr of nrs){
+    const is=issue(nr),L=IT.filter(i=>i.nr===nr&&okIt(i));
+    h+='<div class="iss"><img src="'+esc(is.cover)+'" alt="Okładka: '+esc(is.label)+'" data-iss="'+nr+'"><div><h2>Klan '+esc(is.label)+'</h2><p>'+esc(is.note)+'</p><button type="button" class="bt" data-iss="'+nr+'">Przeglądaj skan numeru ('+is.npages+' str.)</button></div></div>';
+    for(const [t,l] of TYPS){const G=L.filter(i=>grpOf(i.typ)===t);if(!G.length)continue;
+      h+='<div class="grp"><h3>'+l+' <span>'+G.length+'</span></h3><div class="il">'+G.map(itemBtn).join('')+'</div></div>'}
   }
-];
-
-/* =============================================
-   LOGIKA STRONY — nie musisz tego edytować
-============================================= */
-
-const now = new Date();
-document.getElementById('footer-year').textContent = now.getFullYear();
-
-const PL_ALPHA = ['0-9','A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','KOMPILACJE'];
-
-function getKey(str) {
-  const first = str.trim()[0];
-  if (/[0-9]/.test(first)) return '0-9';
-  return first.normalize('NFD').replace(/[\u0300-\u036f]/g, '')[0].toUpperCase();
+  $('res').innerHTML='<p class="cnt">Spis treści – kliknij tekst, żeby go czytać.</p>'+h;
+  $('res').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>openIt(+b.dataset.it,-1,true,'t'));
+  $('res').querySelectorAll('[data-iss]').forEach(b=>b.onclick=()=>openIssue(issue(+b.dataset.iss),true));
 }
-
-let filtered = [];
-let activeFilter = null;
-let activeLetter = null;
-
-function setFilter(type, value) {
-  activeFilter = { type, value };
-  activeLetter = null;
-  document.getElementById('filter-bar').classList.add('active');
-  document.getElementById('filter-label').textContent = value;
-  document.getElementById('search').value = '';
-  filterAndRender();
+function hl(s){
+  if(!terms.length)return esc(s);
+  const f=fold(s);const rng=[];
+  for(const t of terms){let k=0;while((k=find(f,t,k))>-1){rng.push([k,k+t.length]);k+=t.length}}
+  if(!rng.length)return esc(s);
+  rng.sort((a,b)=>a[0]-b[0]);let o='',p=0;
+  for(const [a,b] of rng){if(a<p)continue;o+=esc(s.slice(p,a))+'<mark>'+esc(s.slice(a,b))+'</mark>';p=b}
+  return o+esc(s.slice(p));
 }
-
-function clearFilter() {
-  activeFilter = null;
-  activeLetter = null;
-  document.getElementById('filter-bar').classList.remove('active');
-  filterAndRender();
+function snip(s){
+  if(s.length<=320||!terms.length)return hl(s.length>320?s.slice(0,320)+'…':s);
+  const k=Math.max(0,find(fold(s),terms[0],0)-110);let a=k?s.indexOf(' ',k)+1:0;
+  return (a?'…':'')+hl(s.slice(a,a+320))+(a+320<s.length?'…':'');
 }
-
-function filterAndRender() {
-  const q = document.getElementById('search').value.toLowerCase().trim();
-  filtered = reviews.filter(r => {
-    if (activeFilter) {
-      if (activeFilter.type === 'author') return r.author === activeFilter.value;
-      if (activeFilter.type === 'publication') return r.publication === activeFilter.value;
-      if (activeFilter.type === 'artist') return r.artist === activeFilter.value;
-    }
-    if (activeLetter) return activeLetter === 'KOMPILACJE' ? r.compilation === true : (!r.compilation && getKey(r.artist) === activeLetter);
-    if (q) return r.album.toLowerCase().includes(q) || r.artist.toLowerCase().includes(q);
-    return false;
-  });
-  render();
+const pl=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
+const RL={Q:'Pyt.',C:'Cytat',H:'Śródtytuł'};
+const label=it=>it.typ==='Recenzja'?it.kto+' – '+it.tytul:it.tytul;
+function list(reset){
+  const n=new Set(hits.map(i=>P[i].it).concat(ihits)).size;
+  const step=150,end=Math.min(hits.length,shown+step);
+  let h='';
+  for(let k=shown;k<end;k++){const p=P[hits[k]],it=IT[p.it];
+    h+='<button type="button" class="hit" data-p="'+p.i+'"><div class="hw">'+esc(label(it))+'<small>'+esc(it.typ)+' · nr '+it.nr+' · str. '+esc(it.str)+'</small></div><div class="hs">'+(RL[p.r]?'<span class="tag '+p.r+'">'+RL[p.r]+'</span>':'')+snip(p.t)+'</div></button>'}
+  shown=end;
+  const top='<p class="cnt"><b>'+hits.length.toLocaleString('pl')+'</b> '+pl(hits.length,'akapit','akapity','akapitów')+' w '+n+' '+pl(n,'tekście','tekstach','tekstach')+'</p>';
+  const meta=ihits.length?'<div class="grp"><h3>Pasujące tytuły, wykonawcy i autorzy <span>'+ihits.length+'</span></h3><div class="il">'+ihits.map(i=>itemBtn(IT[i])).join('')+'</div></div>':'';
+  const more=shown<hits.length?'<button type="button" class="bt more" id="more">Pokaż kolejne ('+(hits.length-shown)+')</button>':'';
+  if(reset){$('res').innerHTML=top+meta+(hits.length||ihits.length?'':'<p>Nic nie znaleziono. Spróbuj krótszego rdzenia słowa, np. <i>kiel</i> zamiast <i>Kielcach</i>.</p>')+'<div id="hl">'+h+'</div>'+more;
+    $('res').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>openIt(+b.dataset.it,-1,true,'t'))}
+  else{$('hl').insertAdjacentHTML('beforeend',h);$('more')?.remove();$('res').insertAdjacentHTML('beforeend',more)}
+  $('more')&&($('more').onclick=()=>list(false));
+  $('hl').onclick=e=>{const b=e.target.closest('.hit');if(!b)return;document.querySelectorAll('.hit.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');const p=P[+b.dataset.p];openIt(p.it,p.i,true,'t')};
 }
-
-function render() {
-  const content = document.getElementById('content');
-  const sidebar = document.getElementById('sidebar');
-
-  document.getElementById('total-count').textContent = reviews.length;
-
-  const grouped = {};
-  filtered.forEach(r => {
-    const k = r.compilation ? 'KOMPILACJE' : getKey(r.artist);
-    if (!grouped[k]) grouped[k] = [];
-    grouped[k].push(r);
-  });
-  Object.keys(grouped).forEach(k => grouped[k].sort((a, b) => a.artist.localeCompare(b.artist, 'pl')));
-
-  const allKeys = new Set(reviews.map(r => r.compilation ? 'KOMPILACJE' : getKey(r.artist)));
-
-  sidebar.innerHTML = PL_ALPHA.map(l => {
-    const has = allKeys.has(l);
-    const label = l === '0-9' ? '0\u20139' : l;
-    const wide = l === 'KOMPILACJE' ? ' style="width:auto;padding:0 8px;"' : '';
-    return '<div class="alpha-btn ' + (has ? 'has-items' : 'disabled') + (activeLetter === l ? ' active' : '') + '"' + wide + ' ' + (has ? 'onclick="selectLetter(\'' + l + '\')"' : '') + '>' + label + '</div>';
-  }).join('');
-
-  if (filtered.length === 0) {
-    if (!activeLetter && !activeFilter && !document.getElementById('search').value.trim()) {
-      const recent = [...reviews].reverse().slice(0, 10);
-      const grid = document.createElement('div');
-      grid.className = 'recent-grid';
-      recent.forEach(r => {
-        const div = document.createElement('div');
-        div.className = 'recent-cover';
-        div.title = r.artist + ' \u2014 ' + r.album;
-        div.onclick = () => selectLetter(r.compilation ? 'KOMPILACJE' : getKey(r.artist));
-        if (r.cover) {
-          const img = document.createElement('img');
-          img.src = r.cover;
-          img.alt = r.album;
-          div.appendChild(img);
-        } else {
-          div.textContent = '\uD83C\uDFB5';
-        }
-        grid.appendChild(div);
-      });
-      content.innerHTML = '';
-      const wrap = document.createElement('div');
-      wrap.className = 'recent-covers';
-      wrap.innerHTML = '<h3>Ostatnio dodane</h3>';
-      wrap.appendChild(grid);
-      content.appendChild(wrap);
-    } else {
-      content.innerHTML = '<p class="empty">Brak recenzji pasujących do wyszukiwania.</p>';
-    }
-    return;
+function para(p,i,pi){
+  let t=p.t,pre='';
+  if(p.r==='H')return '<h4 id="p'+i+'">'+hl(t)+'</h4>';
+  const m=t.match(/^([A-ZŁŚŻ][A-Za-zŁŚŻąęółśżźćń ()\.\-]{0,22}):\s/);
+  if(m&&(p.r==='Q'||(IT[p.it]&&IT[p.it].typ==='Wywiad'&&p.r==='A')||/^(KLAN|Y|BJ|BITTER|MLEKO|MALIK|DJ CRAZY|Bitter|Fazi|Kaczmi|Kamień|Liroy|Bolec|Born Juices|Yaro|Fazi \(N\.A\.S\.\)|3H|Wzgórze Ya-Pa-3)$/.test(m[1]))){pre='<span class="sp">'+esc(m[1])+':</span> ';t=t.slice(m[0].length)}
+  return '<p id="p'+i+'" class="'+p.r+(i===pi?' tgt':'')+'">'+pre+hl(t)+'</p>';
+}
+function scanHtml(pages,is){
+  return '<div class="scan">'+pages.map(n=>'<figure><img src="'+esc(is.prefix+String(n).padStart(2,'0')+'.jpg')+'" alt="Skan: strona '+n+' pliku" loading="lazy"><figcaption>Strona '+n+' pliku PDF'+(n>2?' · str. '+(n-2)+' magazynu':'')+'</figcaption></figure>').join('')+'</div>';
+}
+function openIssue(is,scroll){
+  cur=null;view='i';
+  if(location.hash!=='#numer-'+is.nr)history.replaceState(null,'','#numer-'+is.nr);
+  const pages=Array.from({length:is.npages},(_,k)=>k+1);
+  $('rd').innerHTML='<button type="button" class="bt bk" id="bk">← Spis</button><p class="rt">Skan całego numeru</p><h2>Klan '+esc(is.label)+'</h2><h3 class="kto">'+esc(is.note)+'</h3>'+scanHtml(pages,is);
+  $('bk').onclick=()=>$('res').scrollIntoView({block:'start'});
+  $('rd').scrollTop=0;if(scroll&&!matchMedia('(min-width:960px)').matches)$('rd').scrollIntoView({block:'start'});
+}
+function openIt(id,pi,scroll,v){
+  const it=IT[id],is=issue(it.nr);cur=it;view=v||'t';
+  const hs=view==='s'?'#s'+id:'#t'+id;
+  if(location.hash!==hs)history.replaceState(null,'',hs);
+  const mine=hits.filter(i=>P[i].it===id);
+  let h='<button type="button" class="bt bk" id="bk">← Wyniki</button>';
+  h+='<p class="rt">'+esc(it.typ)+' · Klan '+esc(is.label)+' · str. '+esc(it.str)+(it.dzial&&it.dzial!==it.typ?' · '+esc(it.dzial):'')+'</p>';
+  if(it.typ==='Recenzja')h+='<h2>'+esc(it.tytul)+'</h2><h3 class="kto">'+esc(it.kto)+'</h3>';
+  else h+='<h2>'+esc(it.tytul)+'</h2><h3 class="kto">'+esc(it.kto)+'</h3>';
+  const m=[];
+  m.push('<span><b>Autor:</b> '+(it.autor?esc(it.autor):'bez podpisu')+'</span>');
+  if(it.ocena!=null)m.push('<span><b>Ocena:</b> '+stars(it.ocena,true)+' '+esc(fmtO(it.ocena))+'/5</span>');
+  if(it.wytw)m.push('<span><b>Wytwórnia:</b> '+esc(it.wytw)+'</span>');
+  m.push('<span><b>Strony:</b> '+esc(it.str)+' (PDF '+it.pdf.join(', ')+')</span>');
+  h+='<div class="meta">'+m.join('')+'</div>';
+  h+='<div class="tabs"><button type="button" id="vt" aria-pressed="'+(view==='t')+'">Tekst</button><button type="button" id="vs" aria-pressed="'+(view==='s')+'">Skan ('+it.pdf.length+' '+pl(it.pdf.length,'strona','strony','stron')+')</button></div>';
+  if(view==='s')h+=scanHtml(it.pdf,is);
+  else{
+    if(mine.length&&terms.length)h+='<div class="nav"><span><b>'+mine.length+'</b> trafień w tym tekście</span><button type="button" class="bt g" id="pv">↑ Poprzednie</button><button type="button" class="bt g" id="nx">↓ Następne</button></div>';
+    h+='<div class="tx">'+it.ps.map(i=>para(P[i],i,pi)).join('')+'</div><p class="ocr">Tekst odczytany ze skanu (OCR) i poprawiony ręcznie. Przy wątpliwościach porównaj ze skanem strony.</p>';
   }
-
-  const sorted = Object.keys(grouped).sort((a, b) => a.localeCompare(b, 'pl'));
-  content.innerHTML = sorted.map(k => `
-    <section class="section" id="sec-${k}">
-      <div class="section-letter">${k}</div>
-      ${grouped[k].map(r => `
-        <article class="review-card">
-          <div class="cover">
-            ${r.cover ? `<img src="${r.cover}" alt="${r.album}" loading="lazy">` : '🎵'}
-          </div>
-          <div class="review-info">
-            <div class="review-title">${r.album}</div>
-            <div class="review-artist filter-link" onclick="setFilter('artist', '${r.artist}')">${r.artist}</div>
-            <div class="review-meta"><span>${r.year}</span></div>
-            ${(r.author || r.publication) ? `<div class="review-byline">${r.author ? `<span class="filter-link" onclick="setFilter('author', '${r.author.replace(/'/g, "\\'")}')"> ${r.author}</span>` : ''}${r.author && r.publication ? ' &mdash; ' : ''}${r.publication ? `<span class="review-publication filter-link" onclick="setFilter('publication', '${r.publication.replace(/'/g, "\\'")}')"> ${r.publication}</span>` : ''}</div>` : ''}
-            ${r.text ? `<div class="review-text">${r.text.replace(/\n/g, '<br>')}</div>` : ''}
-          </div>
-        </article>
-      `).join('')}
-    </section>
-  `).join('');
+  $('rd').innerHTML=h;
+  $('bk').onclick=()=>{$('res').scrollIntoView({block:'start'});const on=document.querySelector('.hit.on');on&&on.scrollIntoView({block:'center'})};
+  $('vt').onclick=()=>openIt(id,-1,false,'t');$('vs').onclick=()=>openIt(id,-1,false,'s');
+  let k=Math.max(0,mine.indexOf(pi));
+  const go=d=>{if(!mine.length)return;k=(k+d+mine.length)%mine.length;const e=$('p'+mine[k]);document.querySelectorAll('.tx .tgt').forEach(x=>x.classList.remove('tgt'));e.classList.add('tgt');e.scrollIntoView({block:'center'})};
+  $('nx')&&($('nx').onclick=()=>go(1));$('pv')&&($('pv').onclick=()=>go(-1));
+  const wide=matchMedia('(min-width:960px)').matches;
+  if(pi>=0&&view==='t')requestAnimationFrame(()=>$('p'+pi).scrollIntoView({block:'center'}));
+  else{$('rd').scrollTop=0;if(!wide&&scroll)$('rd').scrollIntoView({block:'start'})}
 }
-
-function goHome() {
-  activeLetter = null;
-  activeFilter = null;
-  document.getElementById('filter-bar').classList.remove('active');
-  document.getElementById('search').value = '';
-  document.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active'));
-  filterAndRender();
+addEventListener('claude:export',e=>e.detail.setRows('#res',(hits.length?hits.map(i=>{const p=P[i],it=IT[p.it];return{'Numer':it.nr,'Typ':it.typ,'Tekst':label(it),'Strona':it.str,'Akapit':p.t}}):IT.filter(okIt).map(it=>({'Numer':it.nr,'Typ':it.typ,'Tytuł':it.tytul,'Wykonawca / temat':it.kto,'Autor':it.autor,'Ocena':fmtO(it.ocena),'Wytwórnia':it.wytw,'Strona':it.str})))));
 }
-
-function selectLetter(l) {
-  if (activeLetter === l) {
-    activeLetter = null;
-  } else {
-    activeLetter = l;
-    activeFilter = null;
-    document.getElementById('filter-bar').classList.remove('active');
-    document.getElementById('search').value = '';
-  }
-  document.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active'));
-  if (activeLetter) event.currentTarget.classList.add('active');
-  filterAndRender();
-}
-
-
-filterAndRender();
 </script>
 </body>
 </html>
