@@ -6,9 +6,10 @@
 - Do przepisania ręcznie ze skanu (kolorowy druk): PDF 30–31, 67–68, 76–77, 92–96. Strona magazynu = PDF − 2.
 - Sprawdzić cenę i stopkę na PDF 5.
 
-## Tryb pracy (ustalony z Arkiem, 21.12.2026) – oszczędny
-- Teksty z dobrym OCR: automatyczne czyszczenie + poprawki oczywistych błędów, bez czytania zdanie po zdaniu.
-- Recenzje PDF 81–91: rozbić na osobne pozycje (wykonawca, tytuł, wytwórnia, ocena, autor), tekst po automatycznym czyszczeniu.
-- Strony z kolorowym drukiem (PDF 30–31 Alkaholiks, 67–68 Czarny islam, 76–77 Kino czarnych, 92–95 Graffiti, 96 Strona Tymona):
-  NIE przepisywać od razu. Najpierw pokazać Arkowi skany tych stron (podgląd), on decyduje, które przepisać.
-  Pozostałe zostają jako "tylko skan" (tytuł + opis, flaga skan).
+## Tryb pracy dla nr 3/4 (decyzja Arka, 21.12.2026)
+- Nr 3/4 robimy po staremu: pełna korekta jak przy nr 1 i 2, łącznie z przepisaniem kolorowych stron ze skanów
+  (PDF 30–31, 67–68, 76–77, 92–96) i rozbiciem recenzji PDF 81–91 na pojedyncze pozycje.
+
+## Zasada na przyszłe numery (od nr 5)
+- Strony z kolorowym/nieczytelnym drukiem, których OCR nie odczyta: NIE przepisywać od razu.
+  Najpierw pokazać Arkowi podgląd tych stron (obrazy), on decyduje, które przepisać; reszta zostaje jako "tylko skan".
