@@ -347,7 +347,7 @@ function para(p,i,pi){
   return '<p id="p'+i+'" class="'+p.r+(i===pi?' tgt':'')+'">'+pre+hl(t)+'</p>';
 }
 function scanHtml(pages,is){
-  return '<div class="scan">'+pages.map(n=>'<figure><img src="'+esc(is.prefix+String(n).padStart(2,'0')+'.jpg')+'" alt="Skan: strona '+n+' pliku" loading="lazy"><figcaption>Strona '+n+' pliku PDF'+(n>2?' · str. '+(n-2)+' magazynu':'')+'</figcaption></figure>').join('')+'</div>';
+  return '<div class="scan">'+pages.map(n=>'<figure><img src="'+esc(is.prefix+String(n).padStart(2,'0')+'.jpg')+'" alt="Skan: strona '+n+' pliku" loading="lazy"><figcaption>Strona '+n+' pliku PDF'+(n>2&&n<=is.npages-2?' · str. '+(n-2)+' magazynu':'')+'</figcaption></figure>').join('')+'</div>';
 }
 function openIssue(is,scroll){
   cur=null;view='i';
@@ -378,7 +378,7 @@ function openIt(id,pi,scroll,v){
   if(view==='s')h+=scanHtml(it.pdf,is);
   else{
     if(mine.length&&terms.length)h+='<div class="nav"><span><b>'+mine.length+'</b> trafień w tym tekście</span><button type="button" class="bt g" id="pv">↑ Poprzednie</button><button type="button" class="bt g" id="nx">↓ Następne</button></div>';
-    h+='<div class="tx">'+it.ps.map(i=>para(P[i],i,pi)).join('')+'</div><p class="ocr">Tekst odczytany ze skanu (OCR) i poprawiony ręcznie. Przy wątpliwościach porównaj ze skanem strony.</p>';
+    h+='<div class="tx">'+it.ps.map(i=>para(P[i],i,pi)).join('')+'</div>'+(it.draft?'<p class="ocr"><b>Wersja robocza:</b> tekst z automatycznego OCR, jeszcze przed korektą – może zawierać błędy. Wiarygodny jest skan strony.</p>':'<p class="ocr">Tekst odczytany ze skanu (OCR) i poprawiony ręcznie. Przy wątpliwościach porównaj ze skanem strony.</p>')+'';
   }
   $('rd').innerHTML=h;
   $('bk').onclick=()=>{$('res').scrollIntoView({block:'start'});const on=document.querySelector('.hit.on');on&&on.scrollIntoView({block:'center'})};
