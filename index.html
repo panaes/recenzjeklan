@@ -273,7 +273,7 @@ function cdBox(is){
 }
 function cds(){
   const L=IS.filter(is=>!$('nr').value||is.nr===+$('nr').value);
-  $('res').innerHTML='<div class="ov home"><h2>Słuchaj z Klanem</h2><p>Płyty CD dołączane do magazynu. Kliknij okładkę, żeby zobaczyć listę utworów.</p><div class="cv">'+L.map(is=>'<button type="button" data-cd="'+is.nr+'"><img src="'+esc(is.cd?is.cd.img:is.cover)+'" alt="" onerror="this.src=\''+esc(is.cover)+'\'"><b>Klan '+esc(is.label.split(' · ')[0])+'</b><i>'+(is.cd?'płyta CD':'brak w archiwum')+'</i></button>').join('')+'</div></div>';
+  $('res').innerHTML='<div class="ov home"><h2>Słuchaj z Klanem</h2><p>Płyty CD dołączane do magazynu. Kliknij okładkę, żeby zobaczyć listę utworów.</p><div class="cv">'+L.map(is=>'<button type="button" data-cd="'+is.nr+'"><img src="'+esc(is.cover)+'" alt=""><b>Klan '+esc(is.label.split(' · ')[0])+'</b><i>'+(is.cd?'płyta CD':'brak w archiwum')+'</i></button>').join('')+'</div></div>';
   $('res').querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>showCd(issue(+b.dataset.cd),true));
 }
 function showCd(is,scroll){
