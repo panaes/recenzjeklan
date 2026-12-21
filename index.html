@@ -29,6 +29,7 @@ h1 span{color:#ff9d2e}
 #q:focus{outline-color:#ff9d2e}
 .bt{min-height:44px;padding:0 16px;border:0;border-radius:2px;background:var(--acc);color:#111;font-weight:800;cursor:pointer}
 .bt:focus-visible,.ch:focus-visible,select:focus-visible,a:focus-visible,.hit:focus-visible,.il button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
 .flt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .ch{min-height:36px;padding:0 12px;border:1px solid #555;background:transparent;color:#fff;border-radius:18px;cursor:pointer;font-size:14px}
 .ch[aria-pressed=true]{background:#ff9d2e;border-color:#ff9d2e;color:#111;font-weight:700}
@@ -39,6 +40,7 @@ header select{min-height:36px;border-radius:18px;padding:0 10px;background:#fff;
 <h1>Magazyn Klan<span>.</span> Baza tekstów</h1>
 <p class="sub" id="stat">Ładowanie tekstów…</p>
 <form id="f" role="search"><input id="q" type="search" placeholder="Szukaj: ksywa, płyta, miasto, „cały cytat”…" autocomplete="off" aria-label="Szukaj"><button class="bt" type="submit">Szukaj</button></form>
+<nav class="mn" id="mn" aria-label="Działy"><button type="button" data-m="spis" aria-pressed="true">Spis treści</button><button type="button" data-m="oceny" aria-pressed="false">Oceny płyt</button></nav>
 <div class="flt" id="typs"></div>
 <div class="flt">
 <select id="nr" aria-label="Numer"><option value="">Wszystkie numery</option></select>
@@ -78,6 +80,28 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .st span{position:absolute;inset:0 auto 0 0;overflow:hidden;color:var(--acc)}
 .st span::before{content:"★★★★★"}
 .st.big{font-size:20px}
+.mn{display:flex;gap:0;margin-top:14px;border-bottom:1px solid #444}
+.mn button{min-height:42px;padding:0 16px;background:none;border:0;border-bottom:3px solid transparent;color:#fff;opacity:.7;font:800 15px Archivo,sans-serif;font-stretch:112%;cursor:pointer;margin-bottom:-1px}
+.mn button[aria-pressed=true]{opacity:1;border-bottom-color:#ff9d2e}
+.mn button:hover{opacity:1}
+.ov{margin:0 0 20px;padding-bottom:16px;border-bottom:3px solid var(--ink)}
+.ov h2{font-stretch:120%;font-weight:900;font-size:22px;line-height:1.1;margin:0 0 4px}
+.ov p{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.cv{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.cv button{background:none;border:0;padding:0;text-align:start;cursor:pointer}
+.cv img{width:100%;height:auto;display:block;box-shadow:0 2px 8px #0004;margin-bottom:5px}
+.cv b{display:block;font-size:13px;line-height:1.25}.cv i{font-style:normal;font-size:12px;color:var(--mut)}
+.cv button:hover b{color:var(--acc)}
+.srt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px;color:var(--mut)}
+.srt button{min-height:32px;padding:0 10px;border:1px solid var(--line);background:none;border-radius:16px;cursor:pointer;font-size:13px}
+.srt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ol button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:start;padding:9px 2px;cursor:pointer;min-height:44px}
+.ol button:hover,.ol button.on{background:var(--soft)}
+.ol .a{font-weight:800;font-size:15px;line-height:1.25}
+.ol .t{font:italic 15px/1.3 "Source Serif 4",Georgia,serif}
+.ol .o{grid-row:1/3;grid-column:2;text-align:end;white-space:nowrap;align-self:center}
+.ol .o em{display:block;font-style:normal;font-weight:800;font-size:15px}
+.ol small{grid-column:1/-1;font-size:12px;color:var(--mut)}
 </style>
 <main>
 <section id="res" aria-live="polite"><p class="cnt">Ładowanie bazy…</p></section>
@@ -151,6 +175,7 @@ function init(){
   $('nr').innerHTML+=IS.map(i=>'<option value="'+i.nr+'">'+esc(i.label)+'</option>').join('');
   const aus=[...new Set(IT.map(i=>i.autor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl'));
   $('au').innerHTML+=aus.map(a=>'<option>'+esc(a)+'</option>').join('');
+  $('mn').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;setMode(b.dataset.m)};
   $('typs').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;const v=b.dataset.v;typs.has(v)?typs.delete(v):typs.add(v);b.setAttribute('aria-pressed',typs.has(v));run()};
   $('f').onsubmit=e=>{e.preventDefault();run()};
   let tm;$('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,250)};
@@ -162,6 +187,7 @@ function route(){
   const h=location.hash;let m;
   if(m=h.match(/^#t(\d+)$/)){const id=+m[1];if(IT[id]&&(!cur||cur.id!==id||view!=='t'))openIt(id,-1,false,'t')}
   else if(m=h.match(/^#s(\d+)$/)){const id=+m[1];if(IT[id])openIt(id,-1,false,'s')}
+  else if(h==='#oceny'){if(mode!=='oceny')setMode('oceny')}
   else if(m=h.match(/^#numer-(\d+)$/)){const is=issue(+m[1]);if(is)openIssue(is,false)}
 }
 function parse(q){
@@ -189,22 +215,44 @@ function run(){
   }
   shown=0;list(true);
 }
-function itemBtn(i){
+function itemBtn(i,wn){
   const r=i.typ==='Recenzja';
-  return '<button type="button" data-it="'+i.id+'"><b>'+esc(r?i.kto+' – '+i.tytul:i.tytul)+'</b><i>'+(r?stars(i.ocena)+' '+esc(fmtO(i.ocena))+(i.autor?' · '+esc(i.autor):''):esc(i.kto)+(i.autor?' · '+esc(i.autor):''))+' · str. '+esc(i.str)+'</i></button>';
+  return '<button type="button" data-it="'+i.id+'"><b>'+esc(r?i.kto+' – '+i.tytul:i.tytul)+'</b><i>'+(r?stars(i.ocena)+' '+esc(fmtO(i.ocena))+(i.autor?' · '+esc(i.autor):''):esc(i.kto)+(i.autor?' · '+esc(i.autor):''))+' · '+(wn?'nr '+i.nr+', ':'')+'str. '+esc(i.str)+'</i></button>';
+}
+let mode='spis',osort='o';
+function setMode(m){mode=m;$('typs').hidden=m==='oceny';$('mn').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('q').value='';run()}
+function oceny(){
+  const L=IT.filter(i=>i.typ==='Recenzja'&&i.ocena!=null&&(!$('nr').value||i.nr===+$('nr').value)&&(!$('au').value||i.autor===$('au').value));
+  const c=(a,b)=>a.localeCompare(b,'pl',{sensitivity:'base'});
+  const S={o:(a,b)=>b.ocena-a.ocena||c(a.kto,b.kto),a:(a,b)=>c(a.kto,b.kto)||c(a.tytul,b.tytul),t:(a,b)=>c(a.tytul,b.tytul),n:(a,b)=>a.nr-b.nr||a.id-b.id};
+  L.sort(S[osort]);
+  let h='<p class="cnt"><b>'+L.length+'</b> '+pl(L.length,'oceniona płyta','ocenione płyty','ocenionych płyt')+' – kliknij, żeby przeczytać recenzję.</p>';
+  h+='<div class="srt">Sortuj: '+[['o','ocena'],['a','wykonawca'],['t','tytuł'],['n','numer']].map(([k,l])=>'<button type="button" data-s="'+k+'" aria-pressed="'+(osort===k)+'">'+l+'</button>').join('')+'</div>';
+  h+='<div class="ol">'+L.map(i=>'<button type="button" data-it="'+i.id+'"'+(cur&&cur.id===i.id?' class="on"':'')+'><span class="a">'+esc(i.kto)+'</span><span class="o"><em>'+esc(fmtO(i.ocena))+'</em>'+stars(i.ocena)+'</span><span class="t">'+esc(i.tytul)+'</span><small>Klan nr '+i.nr+' · str. '+esc(i.str)+(i.autor?' · rec. '+esc(i.autor):'')+'</small></button>').join('')+'</div>';
+  $('res').innerHTML=h;
+  $('res').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{osort=b.dataset.s;oceny()});
+  $('res').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{$('res').querySelectorAll('.ol .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');openIt(+b.dataset.it,-1,true,'t')});
 }
 function index(){
-  const nrs=$('nr').value?[+$('nr').value]:IS.map(i=>i.nr);
+  if(mode==='oceny')return oceny();
+  const all=!$('nr').value;
   let h='';
-  for(const nr of nrs){
+  if(all){
+    h+='<div class="ov"><h2>Wszystkie numery</h2><p>'+IS.length+' '+pl(IS.length,'numer','numery','numerów')+' w bazie · '+IT.length+' tekstów. Kliknij okładkę, żeby zawęzić spis do jednego numeru.</p><div class="cv">'+IS.map(is=>'<button type="button" data-pick="'+is.nr+'"><img src="'+esc(is.cover)+'" alt=""><b>Klan '+esc(is.label.split(' · ')[0])+'</b><i>'+esc(is.label.split(' · ')[1]||'')+'</i></button>').join('')+'</div></div>';
+    const L=IT.filter(okIt);
+    for(const [t,l] of TYPS){const G=L.filter(i=>grpOf(i.typ)===t);if(!G.length)continue;
+      h+='<div class="grp"><h3>'+l+' <span>'+G.length+'</span></h3><div class="il">'+G.map(i=>itemBtn(i,true)).join('')+'</div></div>'}
+  }
+  for(const nr of (all?[]:[+$('nr').value])){
     const is=issue(nr),L=IT.filter(i=>i.nr===nr&&okIt(i));
     h+='<div class="iss"><img src="'+esc(is.cover)+'" alt="Okładka: '+esc(is.label)+'" data-iss="'+nr+'"><div><h2>Klan '+esc(is.label)+'</h2><p>'+esc(is.note)+'</p><button type="button" class="bt" data-iss="'+nr+'">Przeglądaj skan numeru ('+is.npages+' str.)</button></div></div>';
     for(const [t,l] of TYPS){const G=L.filter(i=>grpOf(i.typ)===t);if(!G.length)continue;
-      h+='<div class="grp"><h3>'+l+' <span>'+G.length+'</span></h3><div class="il">'+G.map(itemBtn).join('')+'</div></div>'}
+      h+='<div class="grp"><h3>'+l+' <span>'+G.length+'</span></h3><div class="il">'+G.map(i=>itemBtn(i)).join('')+'</div></div>'}
   }
   $('res').innerHTML='<p class="cnt">Spis treści – kliknij tekst, żeby go czytać.</p>'+h;
   $('res').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>openIt(+b.dataset.it,-1,true,'t'));
   $('res').querySelectorAll('[data-iss]').forEach(b=>b.onclick=()=>openIssue(issue(+b.dataset.iss),true));
+  $('res').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{$('nr').value=b.dataset.pick;run();$('res').scrollTop=0});
 }
 function hl(s){
   if(!terms.length)return esc(s);
