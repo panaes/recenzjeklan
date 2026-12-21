@@ -100,7 +100,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .pg:hover{background:var(--soft)}
 .pg .n{font:900 17px/1.2 Archivo,sans-serif;font-stretch:115%;color:var(--acc);text-align:end}
 .pg b{font-weight:800;display:block;font-size:15px;line-height:1.3}.pg i{font-style:normal;color:var(--mut);font-size:13px;display:block}
+.pg .n small{display:block;font-size:10px;font-weight:700;color:var(--mut)}
 .pg .ty{font:700 10px/1 Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:block;margin-bottom:3px}
+.up{margin:0 0 14px;background:none;border:2px solid var(--ink);color:var(--ink)}.home .cv{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px}.home .cv b{font-size:15px}
 .ih{font-stretch:118%;font-weight:900;font-size:18px;margin:18px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
 .srt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px;color:var(--mut)}
 .srt button{min-height:32px;padding:0 10px;border:1px solid var(--line);background:none;border-radius:16px;cursor:pointer;font-size:13px}
@@ -157,7 +159,7 @@ const FM={'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z
 const isW=c=>/[a-z0-9]/.test(c||'');
 const find=(f,t,k)=>{while((k=f.indexOf(t,k))>-1){if(!isW(f[k-1]))return k;k++}return -1};
 const fold=s=>{s=s.toLowerCase();let o='';for(const ch of s){let c=FM[ch];if(c===undefined){c=ch.normalize('NFD')[0]||ch;}o+=c.length===ch.length?c:ch}return o};
-const TYPS=[['Wywiad','Wywiady'],['Relacja','Relacje z imprez'],['Artykuł','Artykuły'],['Recenzja','Recenzje'],['Newsy','Newsy'],['Inne','Inne']];
+const TYPS=[['Wywiad','Wywiady'],['Relacja','Relacje z imprez'],['Artykuł','Artykuły'],['Recenzja','Recenzje'],['Newsy','Newsy'],['Reklama','Reklamy'],['Inne','Inne']];
 const grpOf=t=>TYPS.some(x=>x[0]===t)?t:'Inne';
 let D,P=[],IT,IS,F=[],typs=new Set(),cur=null,hits=[],ihits=[],shown=0,terms=[],view='t';
 const setH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
@@ -180,7 +182,7 @@ function init(){
   IT.forEach(it=>{it.ps=[];it.f=fold([it.tytul,it.kto,it.autor,it.wytw,it.dzial,it.typ].join(' '))});
   P.forEach(p=>IT[p.it].ps.push(p.i));
   const n=t=>IT.filter(i=>i.typ===t).length;
-  $('stat').textContent=IS.length+(IS.length===1?' numer':' numery')+' · '+IT.length+' tekstów: '+n('Wywiad')+' wywiadów, '+n('Relacja')+' relacji, '+n('Artykuł')+' artykułów, '+n('Recenzja')+' recenzji płyt. Pełne teksty i skany stron.';
+  $('stat').textContent=IS.length+(IS.length===1?' numer':' numery')+' · '+IT.filter(i=>!i.extra).length+' tekstów: '+n('Wywiad')+' wywiadów, '+n('Relacja')+' relacji, '+n('Artykuł')+' artykułów, '+n('Recenzja')+' recenzji płyt. Pełne teksty i skany stron.';
   $('typs').innerHTML=TYPS.map(([v,l])=>'<button type="button" class="ch" aria-pressed="false" data-v="'+v+'">'+l+'</button>').join('');
   $('nr').innerHTML+=IS.map(i=>'<option value="'+i.nr+'">'+esc(i.label)+'</option>').join('');
   const aus=[...new Set(IT.map(i=>i.autor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl'));
@@ -256,24 +258,26 @@ function showLevel(scroll){
 const TL={Wywiad:'Wywiad',Relacja:'Relacja',Artykuł:'Artykuł',Recenzja:'Recenzja',Newsy:'Newsy'};
 function pageList(L){
   L=L.slice().sort((a,b)=>a.pdf[0]-b.pdf[0]||a.id-b.id);
-  return '<div>'+L.map(i=>{const r=i.typ==='Recenzja';const pn=String(i.str).split(/[–-]/)[0];
-    return '<button type="button" class="pg" data-it="'+i.id+'"><span class="n">'+esc(pn)+'</span><span><span class="ty">'+esc(TL[i.typ]||i.typ)+'</span><b>'+esc(r?i.kto+' – '+i.tytul:i.tytul)+'</b><i>'+(r?stars(i.ocena)+' '+esc(fmtO(i.ocena))+(i.autor?' · '+esc(i.autor):''):esc(i.kto)+(i.autor?' · '+esc(i.autor):''))+' · str. '+esc(i.str)+'</i></span></button>'}).join('')+'</div>';
+  return '<div>'+L.map(i=>{const r=i.typ==='Recenzja';let pn=esc(String(i.str).split(/[–-]/)[0]);if(/okł/.test(pn))pn=pn.split(' ')[0]+'<small>okł.</small>';
+    return '<button type="button" class="pg" data-it="'+i.id+'"><span class="n">'+pn+'</span><span><span class="ty">'+esc(TL[i.typ]||i.typ)+'</span><b>'+esc(r?i.kto+' – '+i.tytul:i.tytul)+'</b><i>'+(r?stars(i.ocena)+' '+esc(fmtO(i.ocena))+(i.autor?' · '+esc(i.autor):''):esc(i.kto)+(i.autor?' · '+esc(i.autor):''))+' · str. '+esc(i.str)+'</i></span></button>'}).join('')+'</div>';
 }
 function index(){
   if(mode==='oceny')return oceny();
   const all=!$('nr').value;
   let h='';
   if(all){
-    h+='<div class="ov"><h2>Wszystkie numery</h2><p>'+IS.length+' '+pl(IS.length,'numer','numery','numerów')+' w bazie · '+IT.length+' tekstów. Kliknij okładkę, żeby zawęzić spis do jednego numeru.</p><div class="cv">'+IS.map(is=>'<button type="button" data-pick="'+is.nr+'"><img src="'+esc(is.cover)+'" alt=""><b>Klan '+esc(is.label.split(' · ')[0])+'</b><i>'+esc(is.label.split(' · ')[1]||'')+'</i></button>').join('')+'</div></div>';
+    $('res').innerHTML='<div class="ov home"><h2>Numery</h2><p>Kliknij okładkę, żeby zobaczyć spis treści numeru.</p><div class="cv">'+IS.map(is=>'<button type="button" data-pick="'+is.nr+'"><img src="'+esc(is.cover)+'" alt=""><b>Klan '+esc(is.label.split(' · ')[0])+'</b><i>'+esc(is.label.split(' · ')[1]||'')+'</i></button>').join('')+'</div></div>';
+    $('res').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{$('nr').value=b.dataset.pick;run();$('res').scrollTop=0});
+    return;
   }
   for(const nr of (all?[]:[+$('nr').value])){
     const is=issue(nr),L=IT.filter(i=>i.nr===nr&&okIt(i));
-    h+='<div class="iss"><img src="'+esc(is.cover)+'" alt="Okładka: '+esc(is.label)+'" data-iss="'+nr+'"><div><h2>Klan '+esc(is.label)+'</h2><p>'+esc(is.note)+'</p><button type="button" class="bt" data-iss="'+nr+'">Przeglądaj skan numeru ('+is.npages+' str.)</button></div></div>';
+    h+='<button type="button" class="bt g up" id="up">← Wszystkie numery</button><div class="iss"><img src="'+esc(is.cover)+'" alt="Okładka: '+esc(is.label)+'" data-iss="'+nr+'"><div><h2>Klan '+esc(is.label)+'</h2><p>'+esc(is.note)+'</p><button type="button" class="bt" data-iss="'+nr+'">Przeglądaj skan numeru ('+is.npages+' str.)</button></div></div>';
     h+=pageList(L);
   }
-  if(all)for(const is of IS){const L=IT.filter(i=>i.nr===is.nr&&okIt(i));if(!L.length)continue;h+='<h3 class="ih">Klan '+esc(is.label)+'</h3>'+pageList(L)}
-  $('res').innerHTML='<p class="cnt">Spis treści w kolejności stron magazynu – kliknij tekst, żeby go czytać.</p>'+h;
-  $('res').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>openIt(+b.dataset.it,-1,true,'t'));
+  $('res').innerHTML=h;
+  $('up').onclick=()=>{$('nr').value='';run();$('res').scrollTop=0};
+  $('res').querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>openIt(+b.dataset.it,-1,true,IT[+b.dataset.it].skan?'s':'t'));
   $('res').querySelectorAll('[data-iss]').forEach(b=>b.onclick=()=>openIssue(issue(+b.dataset.iss),true));
   $('res').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{$('nr').value=b.dataset.pick;run();$('res').scrollTop=0});
 }
