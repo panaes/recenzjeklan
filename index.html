@@ -23,6 +23,7 @@ header{background:#111;color:#fff;padding:26px 16px 20px}
 .w{max-width:1240px;margin:0 auto}
 h1{font-stretch:125%;font-weight:900;font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 6px;letter-spacing:-.01em}
 h1 span{color:#ff9d2e}
+h1 a{color:inherit;text-decoration:none}h1 a:hover span{color:#fff}
 .sub{margin:0 0 18px;opacity:.75;font-size:15px}
 #f{display:flex;gap:8px}
 #q{flex:1;font-size:18px;padding:14px 16px;border:0;border-radius:2px;background:#fff;color:#111;outline:3px solid transparent}
@@ -37,7 +38,7 @@ header select{min-height:36px;border-radius:18px;padding:0 10px;background:#fff;
 .hint{font-size:13px;opacity:.65;margin-top:10px}
 </style>
 <header><div class="w">
-<h1>Magazyn Klan<span>.</span> Baza tekstów</h1>
+<h1><a href="./" id="home">Magazyn Klan<span>.</span> Baza tekstów</a></h1>
 <p class="sub" id="stat">Ładowanie tekstów…</p>
 <form id="f" role="search"><input id="q" type="search" placeholder="Szukaj: ksywa, płyta, miasto, „cały cytat”…" autocomplete="off" aria-label="Szukaj"><button class="bt" type="submit">Szukaj</button></form>
 <nav class="mn" id="mn" aria-label="Działy"><button type="button" data-m="spis" aria-pressed="true">Spis treści</button><button type="button" data-m="oceny" aria-pressed="false">Oceny płyt</button><button type="button" data-m="cd" aria-pressed="false">Słuchaj z Klanem</button></nav>
@@ -190,6 +191,7 @@ function init(){
   $('nr').innerHTML+=IS.map(i=>'<option value="'+i.nr+'">'+esc(i.label)+'</option>').join('');
   const aus=[...new Set(IT.map(i=>i.autor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl'));
   $('au').innerHTML+=aus.map(a=>'<option>'+esc(a)+'</option>').join('');
+  $('home').onclick=e=>{e.preventDefault();$('q').value='';$('nr').value='';$('au').value='';$('role').value='';typs.clear();$('typs').querySelectorAll('.ch').forEach(b=>b.setAttribute('aria-pressed','false'));cur=null;$('rd').innerHTML='<p class="em">Wybierz tekst ze spisu albo wynik wyszukiwania – tu otworzy się pełny tekst i skan stron.</p>';if(location.hash)history.replaceState(null,'',location.pathname+location.search);setMode('spis');$('res').scrollTop=0;scrollTo(0,0)};
   $('mn').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;setMode(b.dataset.m)};
   $('typs').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;const v=b.dataset.v;typs.has(v)?typs.delete(v):typs.add(v);b.setAttribute('aria-pressed',typs.has(v));run()};
   $('f').onsubmit=e=>{e.preventDefault();run()};
